@@ -1,0 +1,41 @@
+{
+  "properties": {
+    "displayName": "Require mandatory FinOps governance tags on resource groups",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Denies resource group creation unless Environment, Owner, and CostCenter tags are present.",
+    "parameters": {
+      "requiredTagNames": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Mandatory Tag Names"
+        },
+        "defaultValue": ["Environment", "Owner", "CostCenter"]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Resources/subscriptions/resourceGroups"
+          },
+          {
+            "count": {
+              "value": "[parameters('requiredTagNames')]",
+              "name": "tagName",
+              "where": {
+                "field": "[concat('tags[', current('tagName'), ']')]",
+                "exists": "false"
+              }
+            },
+            "greater": 0
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}

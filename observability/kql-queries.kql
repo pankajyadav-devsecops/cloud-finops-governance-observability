@@ -1,0 +1,21 @@
+// 1. Identify underutilized VMs (Avg CPU < 5% over last 14 days) for FinOps Rightsizing
+Perf
+| where TimeGenerated > ago(14d)
+| where ObjectName == "Processor" and CounterName == "% Processor Time" and InstanceName == "_Total"
+| summarize AvgCpu = avg(CounterValue), MaxCpu = max(CounterValue) by Computer
+| where AvgCpu < 5.0
+| order by AvgCpu asc
+
+// 2. Top Denied Egress Destinations on Azure Firewall (Zero Trust Audit)
+AZFWNetworkRule
+| where TimeGenerated > ago(24h)
+| where Action == "Deny"
+| summarize DenyCount = count() by SourceIp, DestinationIp, DestinationPort
+| top 25 by DenyCount desc
+
+// 3. Key Vault Unauthorized / Failed Access Attempts
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.KEYVAULT"
+| where ResultType != "Success"
+| summarize Attempts = count() by CallerIPAddress, OperationName, ResultSignature, bin(TimeGenerated, 1h)
+| order by TimeGenerated desc

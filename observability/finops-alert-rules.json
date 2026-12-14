@@ -1,0 +1,21 @@
+{
+  "budgetName": "enterprise-monthly-finops-guardrail",
+  "category": "Cost",
+  "timeGrain": "Monthly",
+  "notifications": {
+    "Actual_GreaterThan_80_Percent": {
+      "enabled": true,
+      "operator": "GreaterThan",
+      "threshold": 80,
+      "thresholdType": "Actual",
+      "contactRoles": ["Owner", "Contributor"]
+    },
+    "Forecasted_GreaterThan_100_Percent": {
+      "enabled": true,
+      "operator": "GreaterThan",
+      "threshold": 100,
+      "thresholdType": "Forecasted",
+      "contactRoles": ["Owner", "FinOps-Lead"]
+    }
+  }
+}
